@@ -1,72 +1,74 @@
-# Pricing Service – Spring Boot (Java 21) con Arquitectura Hexagonal
-##📌 Descripción del proyecto
+# Pricing Service – Spring Boot (Java 21) with Hexagonal Architecture
+##📌 Project Description
 
-Este proyecto implementa un servicio REST en Spring Boot que permite consultar el precio final aplicable de un producto para una cadena (brand) en una fecha concreta, siguiendo las reglas del enunciado:
+This project implements a REST service in Spring Boot that allows you to query the final applicable price of a product for a given brand on a specific date, following the rules outlined in the problem statement:
 
-Filtrar por:
+Filter by:
 
 brandId
 productId
-applicationDate dentro del rango [startDate, endDate]
+applicationDate within the range [startDate, endDate]
 
-Si existen varias tarifas activas al mismo tiempo, se aplica la de mayor prioridad (priority).
-Se devuelve:
+If multiple prices are active simultaneously, the one with the highest priority is applied.
 
-Identificador de producto
-Identificador de cadena
-Tarifa aplicada (priceList)
-Fechas de vigencia
-Precio final
-Moneda
+Returns:
 
-El servicio usa una base de datos en memoria H2 inicializada con los datos de ejemplo y expone un endpoint REST para la consulta.
-Incluye tests unitarios, tests de integración del repositorio JPA y tests de integración del endpoint REST.
+Product ID
+Brand ID
+Applied Price List
+Validity Dates
+Final Price
+Currency
 
-#🧱 Arquitectura (Hexagonal / Ports & Adapters)
+The service uses an in-memory H2 database initialized with the sample data and exposes a REST endpoint for querying.
 
-Se implementó arquitectura hexagonal para desacoplar:
+It includes unit tests, JPA repository integration tests, and REST endpoint integration tests.
 
-Dominio / Casos de uso
-No dependen de Spring, Web, JPA ni de la base de datos.
+#🧱 Architecture (Hexagonal / Ports & Adapters)
 
-Puertos (Ports)
-Interfaces que definen lo que el dominio necesita:
+A hexagonal architecture was implemented to decouple:
 
-Puerto de entrada (Input Port): GetApplicablePriceQuery
+Domain / Use Cases
+They are independent of Spring, Web, JPA, and the database.
 
-Puerto de salida (Output Port): PriceQueryPort
+Ports
+Interfaces that define what the domain needs:
 
-Adaptadores (Adapters)
-Implementaciones técnicas:
+Input Port: GetApplicablePriceQuery
+
+Output Port: PriceQueryPort
+
+Adapters
+Technical implementations:
 
 Adapter IN (REST Controller) → HTTP
 
-Adapter OUT (JPA/H2) → Persistencia
+Adapter OUT (JPA/H2) → Persistence
 
-#📐 Diagrama conceptual
+#📐 Conceptual Diagram
 [ REST Controller ]
-        |
-        v
+|
+v
 [ Input Port (GetApplicablePriceQuery) ]
-        |
-        v
+|
+v
 [ Use Case (GetApplicablePriceUseCase) ]
-        |
-        v
+|
+v
 [ Output Port (PriceQueryPort) ]
-        |
-        v
-[ Adapter JPA (H2 / Spring Data JPA) ]
+|
+v
+[ JPA Adapter (H2 / Spring Data JPA) ]
 
-#✅ Ventajas del enfoque
+#✅ Advantages of the approach
 
-El core del negocio no depende de Spring
-La persistencia se puede cambiar (H2 → PostgreSQL, Mongo, API externa, cache) sin tocar el dominio
-Los tests del dominio son rápidos y aislados
-Arquitectura preparada para crecer
+The core business does not depend on Spring
+Persistence can be changed (H2 → PostgreSQL, MongoDB, external API, cache) without touching the domain
+Domain tests are fast and isolated
+Architecture ready to grow
 
-##🧪 Tests implementados
-✔️ Tests Unitarios (Dominio / Use Case)
-Se testea el caso de uso GetApplicablePriceUseCase
-Se mockea el puerto de salida (PriceQueryPort)
-No se levanta Spring ni base de datos
+##🧪 Implemented Tests
+✔️ Unit Tests (Domain / Use Case)
+The GetApplicablePriceUseCase use case is tested
+The output port (PriceQueryPort) is mocked
+Spring and the database are not started
