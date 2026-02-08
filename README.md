@@ -1,5 +1,5 @@
 # Pricing Service – Spring Boot (Java 21) with Hexagonal Architecture
-##📌 Project Description
+## 📌 Project Description
 
 This project implements a REST service in Spring Boot that allows you to query the final applicable price of a product for a given brand on a specific date, following the rules outlined in the problem statement:
 
@@ -24,7 +24,7 @@ The service uses an in-memory H2 database initialized with the sample data and e
 
 It includes unit tests, JPA repository integration tests, and REST endpoint integration tests.
 
-#🧱 Architecture (Hexagonal / Ports & Adapters)
+# 🧱 Architecture (Hexagonal / Ports & Adapters)
 
 A hexagonal architecture was implemented to decouple:
 
@@ -45,7 +45,7 @@ Adapter IN (REST Controller) → HTTP
 
 Adapter OUT (JPA/H2) → Persistence
 
-#📐 Conceptual Diagram
+# 📐 Conceptual Diagram
 [ REST Controller ]
 |
 v
@@ -60,14 +60,14 @@ v
 v
 [ JPA Adapter (H2 / Spring Data JPA) ]
 
-#✅ Advantages of the approach
+# ✅ Advantages of the approach
 
 The core business does not depend on Spring
 Persistence can be changed (H2 → PostgreSQL, MongoDB, external API, cache) without touching the domain
 Domain tests are fast and isolated
 Architecture ready to grow
 
-##🧪 Implemented Tests
+## 🧪 Implemented Tests
 ✔️ Unit Tests (Domain / Use Case)
 The GetApplicablePriceUseCase use case is tested
 The output port (PriceQueryPort) is mocked
