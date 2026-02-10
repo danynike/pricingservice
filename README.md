@@ -1,74 +1,214 @@
-# Pricing Service – Spring Boot (Java 21) with Hexagonal Architecture
-## 📌 Project Description
+###🏷️ Pricing Service – Spring Boot (Java 21) con Arquitectura Hexagonal
+##📌 Descripción del proyecto
 
-This project implements a REST service in Spring Boot that allows you to query the final applicable price of a product for a given brand on a specific date, following the rules outlined in the problem statement:
+Este proyecto implementa un servicio REST en Spring Boot que permite consultar el precio final aplicable de un producto para una cadena (brand) en una fecha concreta, siguiendo las reglas del enunciado:
 
-Filter by:
+##🔎 Reglas de negocio
+
+Filtrar por:
 
 brandId
 productId
-applicationDate within the range [startDate, endDate]
+applicationDate dentro del rango [startDate, endDate]
+Si existen varias tarifas activas al mismo tiempo, se aplica la de mayor prioridad (priority).
 
-If multiple prices are active simultaneously, the one with the highest priority is applied.
+Se devuelve:
+Identificador de producto (productId)
+Identificador de cadena (brandId)
+Tarifa aplicada (priceList)
+Fechas de vigencia (startDate, endDate)
+Precio final (finalPrice)
+Moneda (currency)
 
-Returns:
+El servicio usa una base de datos en memoria H2 inicializada con los datos del enunciado y expone un endpoint REST para la consulta.
 
-Product ID
-Brand ID
-Applied Price List
-Validity Dates
-Final Price
-Currency
+Incluye:
 
-The service uses an in-memory H2 database initialized with the sample data and exposes a REST endpoint for querying.
+Tests unitarios del dominio
+Tests de integración del repositorio JPA
+Tests de integración del endpoint REST (MockMvc)
+Tests E2E levantando Docker + Awaitility (opcionales)
 
-It includes unit tests, JPA repository integration tests, and REST endpoint integration tests.
+##🧱 Arquitectura (Hexagonal / Ports & Adapters)
 
-# 🧱 Architecture (Hexagonal / Ports & Adapters)
+Se implementó arquitectura hexagonal para desacoplar:
 
-A hexagonal architecture was implemented to decouple:
+#🧠 Dominio / Casos de uso
 
-Domain / Use Cases
-They are independent of Spring, Web, JPA, and the database.
+No dependen de Spring, Web, JPA ni de la base de datos.
 
-Ports
-Interfaces that define what the domain needs:
+#🔌 Puertos (Ports)
 
-Input Port: GetApplicablePriceQuery
+Interfaces que definen lo que el dominio necesita:
+Puerto de entrada (Input Port): GetApplicablePriceQuery
+Puerto de salida (Output Port): PriceQueryPort
 
-Output Port: PriceQueryPort
+#🔧 Adaptadores (Adapters)
 
-Adapters
-Technical implementations:
-
+Implementaciones técnicas:
 Adapter IN (REST Controller) → HTTP
+Adapter OUT (JPA/H2) → Persistencia
 
-Adapter OUT (JPA/H2) → Persistence
-
-# 📐 Conceptual Diagram
+#📐 Diagrama conceptual
 [ REST Controller ]
-|
-v
+        |
+        v
 [ Input Port (GetApplicablePriceQuery) ]
-|
-v
+        |
+        v
 [ Use Case (GetApplicablePriceUseCase) ]
-|
-v
+        |
+        v
 [ Output Port (PriceQueryPort) ]
-|
-v
-[ JPA Adapter (H2 / Spring Data JPA) ]
+        |
+        v
+[ Adapter JPA (H2 / Spring Data JPA) ]
 
-# ✅ Advantages of the approach
+#✅ Ventajas del enfoque
 
-The core business does not depend on Spring
-Persistence can be changed (H2 → PostgreSQL, MongoDB, external API, cache) without touching the domain
-Domain tests are fast and isolated
-Architecture ready to grow
+El core del negocio no depende de Spring
+La persistencia se puede cambiar (H2 → PostgreSQL, Mongo, API externa) sin tocar el dominio
+Los tests del dominio son rápidos y aislados
+Arquitectura preparada para crecer (eventos, caché, API remota, etc.)
 
-## 🧪 Implemented Tests
-✔️ Unit Tests (Domain / Use Case)
-The GetApplicablePriceUseCase use case is tested
-The output port (PriceQueryPort) is mocked
-Spring and the database are not started
+#🧰 Tecnologías
+
+Java 21
+Spring Boot 3
+Spring Web
+Spring Data JPA
+H2 Database
+Maven
+JUnit 5 + AssertJ
+MockMvc
+Awaitility (tests E2E)
+Docker / Docker Compose
+
+#📦 Requisitos
+
+Para ejecutar el proyecto necesitas:
+
+Java 21
+Maven 3.9+
+Docker Desktop (opcional, solo para IT E2E)
+Puerto 8080 libre (o usar Docker en 18080)
+
+#Comprobar versiones:
+
+java -version
+mvn -version
+docker --version
+
+#🚀 Cómo ejecutar el proyecto
+▶️ Ejecutar en local (sin Docker)
+mvn clean spring-boot:run
+
+
+La API quedará disponible en:
+
+http://localhost:8080
+
+#🐳 Ejecutar con Docker
+docker build -t pricing-service .
+docker run -p 8080:8080 pricing-service
+
+O con compose (para IT):
+
+docker compose -f docker-compose.it.yml up --build
+
+#🔌 Endpoint expuesto
+GET /api/prices/apply
+
+Parámetros
+Parámetro	Tipo	Ejemplo
+applicationDate	LocalDateTime	2020-06-14T16:00:00
+productId	Long	35455
+brandId	Long	1
+🧪 Probar el endpoint
+✅ Caso OK (devuelve tarifa)
+curl "http://localhost:8080/api/prices/apply?applicationDate=2020-06-14T16:00:00&productId=35455&brandId=1"
+
+Respuesta:
+
+{
+  "productId": 35455,
+  "brandId": 1,
+  "priceList": 2,
+  "startDate": "2020-06-14T15:00:00",
+  "endDate": "2020-06-14T18:30:00",
+  "finalPrice": 25.45,
+  "currency": "EUR"
+}
+
+❌ Caso KO (no existe precio → 404)
+curl -i "http://localhost:8080/api/prices/apply?applicationDate=2019-01-01T00:00:00&productId=35455&brandId=1"
+
+❌ Caso KO (fecha malformada → 400)
+curl -i "http://localhost:8080/api/prices/apply?applicationDate=2020-06-14-16.00.00&productId=35455&brandId=1"
+
+##🧪 Tests implementados
+✔️ Tests Unitarios (Dominio / Use Case)
+
+Se testea GetApplicablePriceUseCase
+
+Se mockea el puerto de salida (PriceQueryPort)
+
+No se levanta Spring ni DB
+
+mvn test
+
+✔️ Tests de Integración REST (MockMvc + H2)
+
+Se valida el endpoint con H2 real
+
+Se comprueban los 5 casos del enunciado + errores 400/404
+
+mvn verify
+
+✔️ Tests E2E con Docker + Awaitility (opcional)
+
+Estos tests:
+
+Levantan el servicio en Docker
+
+Esperan a que esté listo con Awaitility
+
+Llaman al endpoint real por HTTP
+
+No se ejecutan por defecto.
+
+mvn verify -Ddocker.it=true
+
+🗄️ Base de datos
+
+H2 en memoria
+
+Inicializada automáticamente con:
+
+src/main/resources/schema.sql
+src/main/resources/data.sql
+
+
+Perfil de test:
+
+src/test/resources/application-test.yml
+
+#⚠️ Errores comunes
+❌ Error de YAML (could not find expected ':')
+
+Revisa que application.yml use : y no =:
+
+spring:
+  application:
+    name: pricing-service
+
+#❌ Error de parámetros LocalDateTime
+
+Asegúrate de:
+
+@RequestParam(name = "applicationDate")
+@DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+LocalDateTime applicationDate
+
+
+Y de compilar con -parameters en Maven.

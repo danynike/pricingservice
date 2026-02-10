@@ -1,10 +1,11 @@
 package com.prices.pricingservices.domain.port.out;
 
 import java.time.LocalDateTime;
-import java.util.Optional;
+import java.util.List;
 
-import com.prices.pricingservices.domain.model.ApplicablePrice;
+import com.prices.pricingservices.domain.model.PriceCandidate;
 
 public interface PriceQueryPort {
-    Optional<ApplicablePrice> findApplicablePrice(LocalDateTime applicationDate, Long productId, Long brandId);
+    List<PriceCandidate> findCandidates(LocalDateTime applicationDate, Long productId, Long brandId);
+
 }

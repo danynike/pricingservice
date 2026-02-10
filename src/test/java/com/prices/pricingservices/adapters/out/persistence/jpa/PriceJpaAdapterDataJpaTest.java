@@ -24,10 +24,10 @@ class PriceJpaAdapterDataJpaTest {
 
     @Test
     void shouldReturnPriorityPriceWhenOverlaps() {
-        var res = port.findApplicablePrice(LocalDateTime.of(2020, 6, 14, 16, 0), 35455L, 1L);
+        var res = port.findCandidates(LocalDateTime.of(2020, 6, 14, 16, 0), 35455L, 1L);
 
-        assertThat(res).isPresent();
-        assertThat(res.get().priceList()).isEqualTo(2L);
-        assertThat(res.get().finalPrice()).isEqualByComparingTo("25.45");
+        assertThat(res).isNotEmpty();
+        assertThat(res.get(0).priceList()).isEqualTo(1L);
+        assertThat(res.get(0).price()).isEqualByComparingTo("35.50");
     }
 }
